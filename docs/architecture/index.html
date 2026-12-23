@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тезис. Карта архитектуры</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="site.css">
+<script src="content.js" defer></script>
+<script src="source-data.js" defer></script>
+<script src="site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#map">К карте системы</a>
+<header class="top">
+<div class="shell top-inner">
+  <a class="wordmark" href="#top" aria-label="Тезис, к началу"><span class="mark" aria-hidden="true">Т<span>.</span></span><span>ТЕЗИС<span class="brand-dot">.</span></span></a>
+  <nav aria-label="Разделы презентации">
+    <a href="#map">Карта</a><a href="#implementation">Реализация</a><a href="#code">Код</a><a href="#brief">ТЗ</a><a href="#interview">Собеседование</a>
+  </nav>
+  <a class="repo-link" href="https://docs.google.com/document/d/1Bo67w3RYri2R45NPNFtX5vASDZQOmMXkfCHXiBZL4BU/edit" target="_blank" rel="noopener noreferrer">Открыть ТЗ <span aria-hidden="true">↗</span></a>
+</div>
+</header>
+
+<main id="top" class="shell">
+<div class="intro">
+  <div>
+    <h1>Как устроен <em>Тезис.</em></h1>
+    <p>Из расшифровки встречи — в резюме, задачи, решения и открытые вопросы.</p>
+  </div>
+  <button type="button" class="primary" id="start">Пройти путь запроса <span aria-hidden="true">↘</span></button>
+</div>
+
+<section id="map" aria-labelledby="map-title">
+  <div class="section-top">
+    <h2 id="map-title">Карта системы</h2>
+    <div class="switch" role="group" aria-label="Уровень детализации">
+      <button type="button" data-mode="overview" aria-pressed="true">Обзор</button>
+      <button type="button" data-mode="technical" aria-pressed="false">Для разработчика</button>
+    </div>
+  </div>
+  <div class="workspace">
+    <div class="map-frame">
+      <div class="map-scroll" tabindex="0" aria-label="Схема компонентов. На узком экране можно прокрутить вправо">
+        <div class="diagram" id="diagram">
+          <div class="lanes" id="lanes"></div>
+          <svg id="connections" class="connections" aria-hidden="true"></svg>
+        </div>
+      </div>
+      <div class="map-key">
+        <span><i></i> Основной путь</span><span><i class="dashed"></i> Варианты</span>
+        <span class="map-instruction">Выберите узел, чтобы открыть пояснение</span>
+        <span class="mobile-scroll">На узком экране прокрутите карту вправо →</span>
+      </div>
+    </div>
+    <aside class="inspector" aria-label="Пояснение к узлу или этапу">
+      <div id="inspector" aria-live="polite"></div>
+      <div class="trace">
+        <div class="trace-top"><strong>Путь запроса</strong><span id="step-caption"></span></div>
+        <div id="step-dots" class="step-dots" aria-label="Этапы запроса"></div>
+        <div class="trace-controls">
+          <button type="button" class="icon-button" id="previous" aria-label="Предыдущий этап">←</button>
+          <button type="button" class="icon-button" id="next" aria-label="Следующий этап">→</button>
+          <button type="button" class="play" id="play">Воспроизвести</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<section id="implementation" class="chapter" aria-labelledby="implementation-title">
+  <div class="section-top"><h2 id="implementation-title">Реализация</h2></div>
+  <div id="topics" class="split-view"></div>
+</section>
+<section id="code" class="chapter" aria-labelledby="code-title">
+  <div class="section-top"><h2 id="code-title">Карта исходников</h2></div>
+  <div id="tree" class="split-view"></div>
+</section>
+<section id="brief" class="chapter" aria-labelledby="brief-title">
+  <div class="section-top"><h2 id="brief-title">Сверка с заданием</h2></div>
+  <div id="requirements"></div>
+</section>
+<section id="interview" class="chapter" aria-labelledby="interview-title">
+  <div class="section-top"><h2 id="interview-title">К собеседованию</h2><a href="interview.md" download>Скачать сценарий и ответы ↓</a></div>
+  <div id="prep" class="split-view"></div>
+</section>
+</main>
+<footer class="shell bottom"><span>Тезис. Архитектурная презентация</span><a href="#top">Наверх ↑</a></footer>
+
+<dialog id="source-dialog" aria-labelledby="source-title">
+  <div class="dialog-top">
+    <div><h2 id="source-title"></h2><span id="source-location"></span></div>
+    <button class="icon-button" type="button" id="close-source" aria-label="Закрыть исходный код">×</button>
+  </div>
+  <pre id="source-code" tabindex="0"></pre>
+</dialog>
+</body>
+</html>

@@ -1,0 +1,18 @@
+{
+  "dependencies": {
+    "@fontsource-variable/montserrat": "^5.3.1",
+    "ajv": "^8.20.0",
+    "jspdf": "^4.2.1",
+    "mammoth": "^1.13.1",
+    "pdfjs-dist": "^6.5.438"
+  },
+  "name": "tezis",
+  "version": "1.0.0",
+  "type": "module",
+  "engines": {"node": "24.x"},
+  "scripts": {
+    "start": "node server.js",
+    "build": "node scripts/build-vercel.mjs",
+    "test": "node --test"
+  }
+}
