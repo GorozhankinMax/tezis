@@ -14,6 +14,7 @@ const editor = $('.editor')
 const mobile = matchMedia('(max-width:780px)')
 const workspace = $('.workspace')
 const resultPanel = $('section')
+const pageButtons = [...document.querySelectorAll('.mobile-pages button')]
 const brand = $('h1').cloneNode(true)
 brand.querySelector('#imprint').id = 'mobile-imprint'
 brand.querySelectorAll('[filter]').forEach(node=>node.setAttribute('filter','url(#mobile-imprint)'))
@@ -21,18 +22,52 @@ $('.mobile-brand').append(...brand.children)
 let report = ''
 let reportData = null
 
-function showPanel(showResult) {
+function showPanel(showResult, animate = false) {
   const active = showResult && mobile.matches
+  workspace.classList.toggle('manual-slide',animate && mobile.matches)
   workspace.classList.toggle('show-result',active)
   form.inert = active
   resultPanel.inert = mobile.matches && !active
+  for (const button of pageButtons) {
+    button.setAttribute('aria-pressed',String((button.dataset.page === 'result') === active))
+  }
 }
 mobile.addEventListener('change',()=>showPanel(!result.hidden))
 showPanel(false)
+
+function navigate(showResult) {
+  if (!mobile.matches || submit.disabled) return
+  const outgoing = showResult ? form : resultPanel
+  const moveFocus = outgoing.contains(document.activeElement)
+  showPanel(showResult,true)
+  if (moveFocus) pageButtons[Number(showResult)].focus({preventScroll:true})
+}
+for (const button of pageButtons) {
+  button.onclick = () => navigate(button.dataset.page === 'result')
+}
 $('#back-to-speech').onclick = () => {
-  showPanel(false)
+  navigate(false)
   $('#submit').focus({preventScroll:true})
 }
+
+let swipe
+workspace.addEventListener('touchstart',event=>{
+  swipe = null
+  if (!mobile.matches || submit.disabled || event.touches.length !== 1 || event.target.closest('button')) return
+  const touch = event.touches[0]
+  swipe = {id:touch.identifier,x:touch.clientX,y:touch.clientY}
+},{passive:true})
+workspace.addEventListener('touchcancel',()=>{swipe = null},{passive:true})
+workspace.addEventListener('touchend',event=>{
+  const start = swipe
+  swipe = null
+  if (!start || event.touches.length) return
+  const touch = [...event.changedTouches].find(item=>item.identifier === start.id)
+  if (!touch) return
+  const dx = touch.clientX-start.x
+  const dy = touch.clientY-start.y
+  if (Math.abs(dx) >= 55 && Math.abs(dx) > Math.abs(dy)*1.4) navigate(dx < 0)
+},{passive:true})
 
 const hint = $('#hint')
 const copy = $('#copy')
@@ -173,6 +208,7 @@ function render(data) {
 
 function loading(busy) {
   if (busy) {
+    workspace.classList.remove('manual-slide')
     result.hidden = true
     copy.disabled = true
     download.disabled = true
@@ -181,6 +217,7 @@ function loading(busy) {
   }
   hint.textContent = busy ? 'Выделяем главное…' : 'Здесь появятся резюме и список задач'
   input.readOnly = busy
+  for (const button of pageButtons) button.disabled = busy
   form.querySelectorAll('button').forEach(button => button.disabled = busy)
   $('#submit span').textContent = busy ? 'Разбираем…' : 'Разбор'
 }

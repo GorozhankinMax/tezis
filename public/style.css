@@ -124,25 +124,29 @@ form h1 .logo-defs{position:absolute;width:0;height:0}
 .split-action button:disabled{background:transparent}
 .split-action:has(button:disabled):not(:has(button:enabled)){box-shadow:none;background:#d0d0d0}
 @media(max-width:1000px){.split-action{min-height:46px}}
-.mobile-brand,#back-to-speech{display:none}
+.mobile-brand,.mobile-pages,#back-to-speech{display:none}
 @media(max-width:780px){
  html,body{height:100%;overflow:hidden;overscroll-behavior:none}
  body{min-height:0;display:block}
  main{
   --gutter:clamp(14px,4.2vw,26px);
-  display:grid;grid-template-rows:auto minmax(0,1fr);
+  display:grid;grid-template-rows:auto minmax(0,1fr) auto;
   height:100dvh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);overflow:clip
  }
  .mobile-brand{display:flex;justify-content:center;align-items:center;min-height:54px}
  .mobile-brand svg{width:clamp(25px,7vw,34px);height:auto;fill:currentColor;stroke:none;overflow:visible;transform:rotate(90deg)}
  .mobile-brand .logo-defs{position:absolute;width:0;height:0}
  #help{position:absolute;right:var(--gutter);top:calc(env(safe-area-inset-top) + 10px);width:34px;height:34px}
- .workspace{width:200%;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;min-height:0}
+ .workspace{width:200%;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;min-height:0;touch-action:pan-y pinch-zoom}
  .workspace.show-result{transform:translateX(-50%)}
- .workspace > :is(form,section){min-width:0;min-height:0;margin:3px var(--gutter) 14px;padding:16px;box-shadow:var(--raised)}
+ .workspace > :is(form,section){min-width:0;min-height:0;margin:3px var(--gutter) 3px;padding:16px;box-shadow:var(--raised)}
+ .mobile-pages{display:flex;justify-content:center;align-items:center;min-height:42px}
+ .mobile-pages button{width:44px;height:42px;padding:0;border-radius:20px;box-shadow:none;background:transparent}
+ .mobile-pages button::before{content:"";width:8px;height:8px;border-radius:50%;background:#a0a0a0}
+ .mobile-pages button[aria-pressed=true]::before{background:#292929}
  form h1{display:none}
  .editor,.output{flex:1 1 0;min-height:0}
- textarea,.output{overscroll-behavior:contain}
+ textarea,.output{overscroll-behavior:contain;touch-action:pan-y pinch-zoom}
  .row{min-height:36px;margin:0 3px 12px}
  label,h2{font-size:clamp(17px,4.8vw,22px)}
  #count{margin-left:0;font-size:11px;white-space:nowrap}
@@ -153,4 +157,7 @@ form h1 .logo-defs{position:absolute;width:0;height:0}
  .split-action{width:clamp(104px,33vw,184px)}
  .result-actions{flex-wrap:wrap}
  #result-status:not(:empty){order:3;flex:0 0 100%;text-align:right}
+}
+@media(max-width:780px) and (prefers-reduced-motion:no-preference){
+ .workspace.manual-slide{transition:transform .35s cubic-bezier(.36,.02,.28,1)}
 }
