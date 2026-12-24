@@ -11,8 +11,28 @@ const error = $('#error')
 const submit = $('#submit')
 const limit = 20000
 const editor = $('.editor')
+const mobile = matchMedia('(max-width:780px)')
+const workspace = $('.workspace')
+const resultPanel = $('section')
+const brand = $('h1').cloneNode(true)
+brand.querySelector('#imprint').id = 'mobile-imprint'
+brand.querySelectorAll('[filter]').forEach(node=>node.setAttribute('filter','url(#mobile-imprint)'))
+$('.mobile-brand').append(...brand.children)
 let report = ''
 let reportData = null
+
+function showPanel(showResult) {
+  const active = showResult && mobile.matches
+  workspace.classList.toggle('show-result',active)
+  form.inert = active
+  resultPanel.inert = mobile.matches && !active
+}
+mobile.addEventListener('change',()=>showPanel(!result.hidden))
+showPanel(false)
+$('#back-to-speech').onclick = () => {
+  showPanel(false)
+  $('#submit').focus({preventScroll:true})
+}
 
 const hint = $('#hint')
 const copy = $('#copy')
@@ -166,7 +186,7 @@ function loading(busy) {
 }
 form.onsubmit = async event => {
   event.preventDefault()
-  if (submit.disabled) return
+  if (submit.disabled || form.inert) return
   const text = input.value.trim()
   if (!text || input.value.length > limit) {
     error.textContent = !text ? 'Вставьте текст встречи или выберите пример.' : 'Сократите текст до 20 000 символов.'
@@ -186,10 +206,8 @@ form.onsubmit = async event => {
       await motion.finish(() => render(data))
       copy.disabled = false
       download.disabled = false
+      showPanel(true)
       result.focus({preventScroll:true})
-      if (matchMedia('(max-width:780px)').matches) {
-        $('section').scrollIntoView({block:'nearest'})
-      }
     } else error.textContent = data.error
   } catch {
     error.textContent = 'Сервер не ответил. Проверьте соединение и попробуйте снова.'
@@ -225,7 +243,7 @@ download.onclick = async () => {
 
 document.addEventListener('keydown', event => {
   if (event.key === 'Enter' && (event.ctrlKey || event.metaKey) &&
-      !$('dialog').open && !submit.disabled) {
+      !$('dialog').open && !submit.disabled && !form.inert) {
     event.preventDefault()
     form.requestSubmit()
   }

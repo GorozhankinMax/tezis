@@ -90,7 +90,7 @@ function join(a,b,k) {
   return Math.min(a,b)-overlap*overlap/(4*k)
 }
 
-function membrane(root, startX, startY, gap, vertical) {
+function membrane(root, startX, startY, gap) {
   const canvas = document.createElement('canvas')
   canvas.className = 'membrane'
   const margin = 34, half = 58, width = Math.ceil(gap)+2*margin
@@ -98,8 +98,7 @@ function membrane(root, startX, startY, gap, vertical) {
   canvas.width = Math.round(width*ratio)
   canvas.height = Math.round(half*2*ratio)
   Object.assign(canvas.style,{
-    width:px(width),height:px(2*half),left:px(startX-margin),top:px(startY-half),
-    transformOrigin:px(margin)+' '+px(half),transform:vertical?'rotate(90deg)':'none'
+    width:px(width),height:px(2*half),left:px(startX-margin),top:px(startY-half)
   })
   root.append(canvas)
   const ctx = canvas.getContext('2d')
@@ -126,11 +125,11 @@ function membrane(root, startX, startY, gap, vertical) {
         const light = x<gap/2 ? 18 : -22
         // Preserve the original light and dark inset bevels up to the moving lip.
         const wall = 218 + light*smooth(1+d/14)
-        const pearl = 246 - 11*(sx+(vertical?-sy:sy)) - 9*(sx*sx+sy*sy)
+        const pearl = 246 - 11*(sx+sy) - 9*(sx*sx+sy*sy)
         const blend = smooth(.5+(edge-drop)/(neck*1.65))
         const inside = wall+(pearl-wall)*blend
         const shadow = clamp(1-d/11)
-        const outside = 220-shadow*shadow*(6+10*clamp(.5+(vertical?dx:y)/30))
+        const outside = 220-shadow*shadow*(6+10*clamp(.5+y/30))
         const fill = smooth(.5-d*ratio*.62)
         pixels[i]=pixels[i+1]=pixels[i+2]=outside+(inside-outside)*fill
         pixels[i+3]=255*alpha*(fill+(1-fill)*shadow)
@@ -191,9 +190,11 @@ export function scan(input, output) {
     {transform:beamAt(top,-1),opacity:0,offset:1}
   ],{duration:2520})
   const first = active.finished.catch(()=>{})
+  let slide
   function stop() {
     stopped = true
     active.cancel()
+    slide?.cancel()
     root.getAnimations({subtree:true}).forEach(a=>a.cancel())
     root.remove()
     space.classList.remove('sending','receiving')
@@ -215,12 +216,12 @@ export function scan(input, output) {
       mirror.textContent = input.value
       const outgoing = glyphs(mirror,source)
       mirror.remove()
-      const vertical = matchMedia('(max-width:780px)').matches
-      const from = {x:source.clientWidth*(vertical ? .66 : 1), y:source.clientHeight*(vertical ? 1 : .5)}
+      const mobile = matchMedia('(max-width:780px)').matches
+      const from = {x:source.clientWidth,y:source.clientHeight*.5}
       const startX = source.offsetLeft+from.x, startY = source.offsetTop+from.y
       const end = bounds(root,output)
-      const gap = vertical ? parseFloat(end.top)-startY : parseFloat(end.left)-startX
-      const started = membrane(root,startX,startY,gap,vertical)
+      const gap = parseFloat(end.left)-startX
+      const started = membrane(root,startX,startY,gap)
       space.classList.add('sending')
       await flow(outgoing,from,false)
       if (stopped) return
@@ -229,7 +230,13 @@ export function scan(input, output) {
       show()
       shown = true
       const dest = layer(root,'window',bounds(root,output))
-      const to = {x:vertical ? dest.clientWidth*.66 : 8,y:vertical ? 8 : dest.clientHeight*.5}
+      const to = {x:8,y:dest.clientHeight*.5}
+      if (mobile) {
+        slide = space.animate([{transform:'translateX(0)'},{transform:'translateX(-50%)'}],{
+          delay:Math.max(0,1410-(performance.now()-started)),
+          duration:520,fill:'both',easing:'cubic-bezier(.36,.02,.28,1)'
+        })
+      }
       // Use the same clock for the membrane and the first characters emerging.
       const wait = Math.max(0,1930-(performance.now()-started))
       await root.animate([{opacity:1},{opacity:1}],{duration:wait}).finished

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
 <title>Тезис. Итоги встречи</title>
 <link rel="stylesheet" href="/style.css">
 <script type="module" src="/app.js"></script>
@@ -9,6 +9,7 @@
 <body>
 <main>
 <button id="help" aria-label="Как это работает?" title="Как это работает?">?</button>
+<div class="mobile-brand" aria-hidden="true"></div>
 <div class="workspace">
 <form>
 <h1 aria-label="ТЕЗИС"><svg class="logo-defs" aria-hidden="true"><defs>
@@ -56,6 +57,7 @@
 </article>
 </div>
 <div class="actions result-actions">
+<button type="button" id="back-to-speech">← К речи</button>
 <p id="result-status" role="status"></p>
 <div class="split-action" role="group" aria-label="Действия с результатом">
 <button type="button" id="copy" aria-label="Скопировать результат" title="Скопировать" disabled><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H4v13h1"/></svg></button>

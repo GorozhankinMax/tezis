@@ -915,7 +915,7 @@ window.tezisArchitecture = {
         [
           "public/motion.js",
           "Анимация обработки",
-          "Сканер, переход между панелями, очистка и reduced motion.",
+          "Сканер, перелёт капли и синхронизированное перелистывание мобильных экранов. Для reduced motion результат открывается сразу.",
           "Web Animations API и Canvas",
           "export function scan"
         ],
