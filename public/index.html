@@ -38,7 +38,12 @@
 </h1>
 <div class="row"><label for="text">Речь</label>
 <button type="button" id="sample">Вставить пример</button>
-<button type="button" id="clear" hidden>Очистить</button></div>
+<button type="button" id="clear" hidden>Очистить</button>
+<button type="button" id="upload" aria-label="Загрузить файл" title="Загрузить файл">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-6 6 6-6 6 6M4 15v6h16v-6"/></svg>
+</button>
+<input hidden type="file" id="file" accept=".txt,.pdf,.docx,.md,.csv,.srt,.vtt">
+</div>
 <div class="editor">
 <textarea id="text" placeholder="Вставьте расшифровку или перетащите файл" aria-describedby="error count"></textarea>
 
@@ -71,7 +76,7 @@
 <button type="button" aria-label="Результат" aria-pressed="false" data-page="result"></button>
 </nav>
 </main><dialog><div class="row"><h2>Как это работает?</h2><button id="close" aria-label="Закрыть">×</button></div>
-<p>Вставьте расшифровку, выберите пример или перетащите файл в поле «Речь». Поддерживаются TXT, PDF с текстовым слоем, DOCX, Markdown, CSV, SRT и VTT. Содержимое файла добавится в конец уже введённого текста.</p>
+<p>Вставьте расшифровку, выберите пример или <span id="file-help">перетащите файл в поле «Речь»</span>. Поддерживаются TXT, PDF с текстовым слоем, DOCX, Markdown, CSV, SRT и VTT. Содержимое файла добавится в конец уже введённого текста.</p>
 <p>Файл читается на устройстве. Проверьте текст и нажмите «Разбор».</p>
 <p>Модель выделит договорённости и задачи. Исполнители и сроки появятся, если их назвали на встрече. Проверьте результат перед отправкой команде.</p>
 <p>При обработке текст передаётся настроенному сервису ИИ. Не вводите конфиденциальные данные. После обновления страницы текст и результат исчезнут.</p></dialog>

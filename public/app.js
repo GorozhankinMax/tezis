@@ -32,8 +32,16 @@ function showPanel(showResult, animate = false) {
     button.setAttribute('aria-pressed',String((button.dataset.page === 'result') === active))
   }
 }
-mobile.addEventListener('change',()=>showPanel(!result.hidden))
-showPanel(false)
+const desktopPlaceholder = input.placeholder
+function updateLayout() {
+  input.placeholder = mobile.matches ? 'Вставьте расшифровку или загрузите файл' : desktopPlaceholder
+  $('#file-help').textContent = mobile.matches
+    ? 'нажмите кнопку со стрелкой вверх рядом с заголовком «Речь» и выберите файл'
+    : 'перетащите файл в поле «Речь»'
+  showPanel(!result.hidden)
+}
+mobile.addEventListener('change',updateLayout)
+updateLayout()
 
 function navigate(showResult) {
   if (!mobile.matches || submit.disabled) return
@@ -115,7 +123,7 @@ async function importFile(files) {
   const extension = file.name.split('.').pop().toLowerCase()
   const document = ['pdf','docx'].includes(extension)
   if (files.length !== 1 || (!document && !['txt','md','csv','srt','vtt'].includes(extension))) {
-    error.textContent = 'Перетащите один файл TXT, PDF, DOCX, MD, CSV, SRT или VTT.'
+    error.textContent = 'Выберите один файл TXT, PDF, DOCX, MD, CSV, SRT или VTT.'
     return
   }
   const tooLong = 'Текст не поместится в поле. Сократите его до 20 000 символов.'
@@ -139,7 +147,7 @@ async function importFile(files) {
     else {
       input.value = next
       update()
-      input.focus()
+      if (!mobile.matches) input.focus()
       input.setSelectionRange(0,0)
       input.scrollTop = 0
     }
@@ -151,10 +159,17 @@ async function importFile(files) {
   }
 }
 
+const filePicker = $('#file')
+$('#upload').onclick = () => filePicker.click()
+filePicker.onchange = () => {
+  const files = Array.from(filePicker.files)
+  filePicker.value = ''
+  importFile(files)
+}
 editor.ondragover = event => {
   if (!event.dataTransfer.types.includes('Files')) return
   event.preventDefault()
-  editor.classList.toggle('dragging',!submit.disabled)
+  editor.classList.toggle('dragging',!mobile.matches && !submit.disabled)
 }
 editor.ondragleave = event => {
   if (!editor.contains(event.relatedTarget)) editor.classList.remove('dragging')
@@ -163,7 +178,7 @@ editor.ondrop = event => {
   editor.classList.remove('dragging')
   if (!event.dataTransfer.files.length) return
   event.preventDefault()
-  importFile(event.dataTransfer.files)
+  if (!mobile.matches) importFile(event.dataTransfer.files)
 }
 $('#sample').onclick = () => {
   input.value = sample
